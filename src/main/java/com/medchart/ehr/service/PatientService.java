@@ -22,6 +22,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * Service for patient record management with HIPAA-compliant audit logging.
+ *
+ * All read and write operations are annotated with {@link AuditAccess}
+ * to create an immutable audit trail of PHI access.
+ */
 @Service
 @Slf4j
 @RequiredArgsConstructor
