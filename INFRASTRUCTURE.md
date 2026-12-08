@@ -93,10 +93,10 @@ DB_URL=jdbc:postgresql://localhost:5432/coghealth DB_USERNAME=coghealth \
 # Start all infrastructure
 docker compose up -d
 
-# Stop everything
+# Stop everything (Ctrl+C the API first)
 docker compose down
 
-# Stop and remove all data
+# Stop and remove all data (Ctrl+C the API first)
 docker compose down -v
 ```
 
@@ -221,6 +221,7 @@ docker compose logs -f [service_name]
 ```
 
 ### Reset everything
+Stop the API (Ctrl+C) first, then:
 ```bash
 docker compose down -v
 docker system prune -f
