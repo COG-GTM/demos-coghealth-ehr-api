@@ -80,19 +80,29 @@
 
 ## Quick Start
 
+Requires Docker with Compose v2 (`docker compose`) and the JDK/Maven from the README. Keycloak creates its tables in the same `coghealth` database, so on an empty database (first run, or after `down -v`) run the API's migrations before starting Keycloak; otherwise Flyway skips the first migration and the API fails to start.
+
 ```bash
+# Empty database only: start PostgreSQL and Redis, then run the API (stop any other API run on :8080 first)
+docker compose up -d --wait postgres redis
+DB_URL=jdbc:postgresql://localhost:5432/coghealth DB_USERNAME=coghealth \
+  DB_PASSWORD=coghealth_dev_2024 mvn spring-boot:run
+# Once it logs "Started MedchartEhrApplication", leave it running and use another terminal.
+# Compose has no API service; start the API later with this same command.
+
 # Start all infrastructure
-./start-infrastructure.sh
+docker compose up -d
 
-# Or manually with docker-compose
-docker-compose up -d
+# Stop everything (Ctrl+C the API first)
+docker compose down
 
-# Stop everything
-docker-compose down
-
-# Stop and remove all data
-docker-compose down -v
+# Stop and remove all data (Ctrl+C the API first)
+docker compose down -v
 ```
+
+`docker compose up -d` returns before Keycloak, RabbitMQ and Kibana answer HTTP; give them a minute or two before using the URLs below.
+
+`./start-infrastructure.sh` replaces `docker compose up -d` (not the empty-database step, which you still run first; it runs `down` before `up`, so stop the API first) but calls the v1 `docker-compose` command, which a Compose v2 install (for example Ubuntu's `docker-compose-v2` package) does not provide, so it stops with `docker-compose: command not found`. Where `docker-compose` exists, the script also waits for HAPI FHIR, which is commented out in `docker-compose.yml`, so it never finishes: press Ctrl+C once Elasticsearch shows ✅.
 
 ## Service URLs
 
@@ -104,7 +114,7 @@ docker-compose down -v
 | RabbitMQ Management | http://localhost:15672 | `coghealth` / `coghealth_dev_2024` |
 | Elasticsearch | http://localhost:9200 | No auth (dev mode) |
 | Kibana | http://localhost:5601 | No auth (dev mode) |
-| HAPI FHIR | http://localhost:8090/fhir | No auth (dev mode) |
+| HAPI FHIR | http://localhost:8090/fhir | Not started: commented out in `docker-compose.yml` (needs Docker Hub authentication) |
 
 ## Demo Users
 
@@ -190,7 +200,7 @@ SPRING_RABBITMQ_PASSWORD: coghealth_dev_2024
 ELASTICSEARCH_HOST: localhost
 ELASTICSEARCH_PORT: 9200
 
-# FHIR
+# FHIR (not started: hapi-fhir is commented out in docker-compose.yml)
 HAPI_FHIR_URL: http://localhost:8090/fhir
 ```
 
@@ -207,15 +217,17 @@ lsof -i :6379  # Redis
 lsof -i :8180  # Keycloak
 
 # View logs
-docker-compose logs -f [service_name]
+docker compose logs -f [service_name]
 ```
 
 ### Reset everything
+Stop the API (Ctrl+C) first, then:
 ```bash
-docker-compose down -v
+docker compose down -v
 docker system prune -f
-./start-infrastructure.sh
 ```
+
+Then follow [Quick Start](#quick-start) from the top: the database is empty again.
 
 ### Memory issues
 Elasticsearch needs at least 512MB. If Docker is constrained:
