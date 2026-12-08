@@ -80,19 +80,20 @@
 
 ## Quick Start
 
+Requires Docker with Compose v2 (`docker compose`). Start the API once against an empty database before starting the full stack (see [Quick Start (Local DB)](README.md#quick-start-local-db)): Keycloak creates its tables in the same `coghealth` database, and Flyway then skips the first migration.
+
 ```bash
 # Start all infrastructure
-./start-infrastructure.sh
-
-# Or manually with docker-compose
-docker-compose up -d
+docker compose up -d
 
 # Stop everything
-docker-compose down
+docker compose down
 
 # Stop and remove all data
-docker-compose down -v
+docker compose down -v
 ```
+
+`./start-infrastructure.sh` runs the same steps but calls the v1 `docker-compose` command, which a Compose v2 install (for example Ubuntu's `docker-compose-v2` package) does not provide, so it stops with `docker-compose: command not found`. Where `docker-compose` exists, the script also waits for HAPI FHIR, which is commented out in `docker-compose.yml`, so it never finishes: press Ctrl+C once Elasticsearch shows ✅.
 
 ## Service URLs
 
@@ -104,7 +105,7 @@ docker-compose down -v
 | RabbitMQ Management | http://localhost:15672 | `coghealth` / `coghealth_dev_2024` |
 | Elasticsearch | http://localhost:9200 | No auth (dev mode) |
 | Kibana | http://localhost:5601 | No auth (dev mode) |
-| HAPI FHIR | http://localhost:8090/fhir | No auth (dev mode) |
+| HAPI FHIR | http://localhost:8090/fhir | Not started: commented out in `docker-compose.yml` (needs Docker Hub authentication) |
 
 ## Demo Users
 
@@ -207,14 +208,14 @@ lsof -i :6379  # Redis
 lsof -i :8180  # Keycloak
 
 # View logs
-docker-compose logs -f [service_name]
+docker compose logs -f [service_name]
 ```
 
 ### Reset everything
 ```bash
-docker-compose down -v
+docker compose down -v
 docker system prune -f
-./start-infrastructure.sh
+docker compose up -d
 ```
 
 ### Memory issues
