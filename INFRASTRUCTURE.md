@@ -83,10 +83,12 @@
 Requires Docker with Compose v2 (`docker compose`) and the JDK/Maven from the README. Keycloak creates its tables in the same `coghealth` database, so on an empty database (first run, or after `down -v`) run the API's migrations before starting Keycloak; otherwise Flyway skips the first migration and the API fails to start.
 
 ```bash
-# Empty database only: start PostgreSQL and Redis, then run the API once
+# Empty database only: start PostgreSQL and Redis, then run the API (stop any other API run on :8080 first)
 docker compose up -d --wait postgres redis
 DB_URL=jdbc:postgresql://localhost:5432/coghealth DB_USERNAME=coghealth \
-  DB_PASSWORD=coghealth_dev_2024 mvn spring-boot:run   # Ctrl+C after "Started MedchartEhrApplication"
+  DB_PASSWORD=coghealth_dev_2024 mvn spring-boot:run
+# Once it logs "Started MedchartEhrApplication", leave it running and use another terminal.
+# Compose has no API service; start the API later with this same command.
 
 # Start all infrastructure
 docker compose up -d
