@@ -102,7 +102,7 @@ docker compose down -v
 
 `docker compose up -d` returns before Keycloak, RabbitMQ and Kibana answer HTTP; give them a minute or two before using the URLs below.
 
-`./start-infrastructure.sh` replaces `docker compose up -d` (not the empty-database step, which you still run first) but calls the v1 `docker-compose` command, which a Compose v2 install (for example Ubuntu's `docker-compose-v2` package) does not provide, so it stops with `docker-compose: command not found`. Where `docker-compose` exists, the script also waits for HAPI FHIR, which is commented out in `docker-compose.yml`, so it never finishes: press Ctrl+C once Elasticsearch shows ✅.
+`./start-infrastructure.sh` replaces `docker compose up -d` (not the empty-database step, which you still run first; it runs `down` before `up`, so stop the API first) but calls the v1 `docker-compose` command, which a Compose v2 install (for example Ubuntu's `docker-compose-v2` package) does not provide, so it stops with `docker-compose: command not found`. Where `docker-compose` exists, the script also waits for HAPI FHIR, which is commented out in `docker-compose.yml`, so it never finishes: press Ctrl+C once Elasticsearch shows ✅.
 
 ## Service URLs
 
@@ -200,7 +200,7 @@ SPRING_RABBITMQ_PASSWORD: coghealth_dev_2024
 ELASTICSEARCH_HOST: localhost
 ELASTICSEARCH_PORT: 9200
 
-# FHIR
+# FHIR (not started: hapi-fhir is commented out in docker-compose.yml)
 HAPI_FHIR_URL: http://localhost:8090/fhir
 ```
 
