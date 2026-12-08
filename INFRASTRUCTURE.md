@@ -80,9 +80,14 @@
 
 ## Quick Start
 
-Requires Docker with Compose v2 (`docker compose`). Start the API once against an empty database before starting the full stack (see [Quick Start (Local DB)](README.md#quick-start-local-db)): Keycloak creates its tables in the same `coghealth` database, and Flyway then skips the first migration.
+Requires Docker with Compose v2 (`docker compose`) and the JDK/Maven from the README. Keycloak creates its tables in the same `coghealth` database, so on an empty database (first run, or after `down -v`) run the API's migrations before starting Keycloak; otherwise Flyway skips the first migration and the API fails to start.
 
 ```bash
+# Empty database only: start PostgreSQL and Redis, then run the API once
+docker compose up -d --wait postgres redis
+DB_URL=jdbc:postgresql://localhost:5432/coghealth DB_USERNAME=coghealth \
+  DB_PASSWORD=coghealth_dev_2024 mvn spring-boot:run   # Ctrl+C after "Started MedchartEhrApplication"
+
 # Start all infrastructure
 docker compose up -d
 
@@ -215,8 +220,9 @@ docker compose logs -f [service_name]
 ```bash
 docker compose down -v
 docker system prune -f
-docker compose up -d
 ```
+
+Then follow [Quick Start](#quick-start) from the top: the database is empty again.
 
 ### Memory issues
 Elasticsearch needs at least 512MB. If Docker is constrained:
