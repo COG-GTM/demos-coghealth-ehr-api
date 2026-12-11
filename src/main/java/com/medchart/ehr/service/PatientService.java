@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -118,6 +119,13 @@ public class PatientService {
         throw new UnsupportedOperationException(
             "SSN-based patient lookup is disabled for HIPAA compliance. " +
             "Use MRN or name-based search instead.");
+    }
+
+    @AuditAccess(action = AuditAction.SEARCH, resourceType = "Patient", description = "Search own patients")
+    public Page<PatientDTO> searchPatientsForProvider(String searchTerm, Long providerId, Pageable pageable) {
+        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        return patientRepository.searchPatientsForProvider(searchTerm, providerId, unsorted)
+                .map(patientMapper::toDto);
     }
 
     private String generateMrn() {

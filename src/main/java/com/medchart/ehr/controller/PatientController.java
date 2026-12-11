@@ -1,6 +1,7 @@
 package com.medchart.ehr.controller;
 
 import com.medchart.ehr.dto.PatientDTO;
+import com.medchart.ehr.security.PatientAccessGuard;
 import com.medchart.ehr.service.PatientService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,16 +21,19 @@ import javax.validation.Valid;
 public class PatientController {
 
     private final PatientService patientService;
+    private final PatientAccessGuard patientAccessGuard;
 
     @GetMapping("/{id}")
     @Operation(summary = "Get patient by ID")
     public ResponseEntity<PatientDTO> getPatient(@PathVariable Long id) {
+        patientAccessGuard.checkPatientAccess(id);
         return ResponseEntity.ok(patientService.getPatientById(id));
     }
 
     @GetMapping("/mrn/{mrn}")
     @Operation(summary = "Get patient by MRN")
     public ResponseEntity<PatientDTO> getPatientByMrn(@PathVariable String mrn) {
+        patientAccessGuard.checkPatientAccessByMrn(mrn);
         return ResponseEntity.ok(patientService.getPatientByMrn(mrn));
     }
 
@@ -39,7 +43,14 @@ public class PatientController {
             @RequestParam String q,
             @RequestParam(required = false) String sort,
             Pageable pageable) {
-        return ResponseEntity.ok(patientService.searchPatients(q, sort, pageable));
+        if (patientAccessGuard.hasOrgWideAccess()) {
+            return ResponseEntity.ok(patientService.searchPatients(q, sort, pageable));
+        }
+        Long providerId = patientAccessGuard.currentProviderId();
+        if (providerId == null) {
+            return ResponseEntity.ok(Page.empty(pageable));
+        }
+        return ResponseEntity.ok(patientService.searchPatientsForProvider(q, providerId, pageable));
     }
 
     @PostMapping
@@ -54,6 +65,7 @@ public class PatientController {
     public ResponseEntity<PatientDTO> updatePatient(
             @PathVariable Long id,
             @Valid @RequestBody PatientDTO patientDTO) {
+        patientAccessGuard.checkPatientAccess(id);
         return ResponseEntity.ok(patientService.updatePatient(id, patientDTO));
     }
 }
