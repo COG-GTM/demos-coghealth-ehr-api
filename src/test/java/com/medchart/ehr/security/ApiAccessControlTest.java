@@ -7,6 +7,7 @@ import com.medchart.ehr.controller.EncounterController;
 import com.medchart.ehr.controller.LegacyExportController;
 import com.medchart.ehr.controller.PatientController;
 import com.medchart.ehr.domain.auth.User;
+import com.medchart.ehr.domain.encounter.Encounter;
 import com.medchart.ehr.dto.PatientDTO;
 import com.medchart.ehr.legacy.EncounterExportService;
 import com.medchart.ehr.legacy.ReportGenerator;
@@ -16,6 +17,7 @@ import com.medchart.ehr.service.EncounterService;
 import com.medchart.ehr.service.PatientService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -28,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Collections;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -45,6 +48,7 @@ class ApiAccessControlTest {
     private static final String ADMIN_TOKEN = "admin-token";
     private static final String PROVIDER_TOKEN = "provider-token";
     private static final String UNLINKED_TOKEN = "unlinked-token";
+    private static final String DISABLED_TOKEN = "disabled-token";
     private static final long OWN_PROVIDER_ID = 7L;
 
     @Autowired
@@ -64,6 +68,9 @@ class ApiAccessControlTest {
         registerToken(ADMIN_TOKEN, user("admin", User.Role.ADMIN, null));
         registerToken(PROVIDER_TOKEN, user("dr-own", User.Role.PROVIDER, OWN_PROVIDER_ID));
         registerToken(UNLINKED_TOKEN, user("self-registered", User.Role.PROVIDER, null));
+        User disabledAdmin = user("disabled-admin", User.Role.ADMIN, null);
+        disabledAdmin.setEnabled(false);
+        registerToken(DISABLED_TOKEN, disabledAdmin);
 
         when(reportGenerator.generateDailyReport()).thenReturn("ID,MRN,SSN\n".getBytes());
         when(encounterExportService.exportPatientEncounterHistory(any())).thenReturn("history".getBytes());
@@ -145,6 +152,26 @@ class ApiAccessControlTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/v1/encounters/provider/3").header(HttpHeaders.AUTHORIZATION, "Bearer " + PROVIDER_TOKEN))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void disabledAccountTokenIsRejected() throws Exception {
+        mockMvc.perform(get("/v1/export/reports/daily").header(HttpHeaders.AUTHORIZATION, "Bearer " + DISABLED_TOKEN))
+                .andExpect(status().isUnauthorized());
+        verify(reportGenerator, never()).generateDailyReport();
+    }
+
+    @Test
+    void encounterCreateCannotOverwriteExistingEncounter() throws Exception {
+        mockMvc.perform(post("/v1/encounters")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + PROVIDER_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":99,\"version\":3,\"patient\":{\"id\":1}}"))
+                .andExpect(status().isOk());
+        ArgumentCaptor<Encounter> saved = ArgumentCaptor.forClass(Encounter.class);
+        verify(encounterService).create(saved.capture());
+        assertThat(saved.getValue().getId()).isNull();
+        assertThat(saved.getValue().getVersion()).isNull();
     }
 
     private void registerToken(String token, User user) {

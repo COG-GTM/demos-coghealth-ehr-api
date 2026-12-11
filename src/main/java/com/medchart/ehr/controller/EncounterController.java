@@ -87,6 +87,8 @@ public class EncounterController {
     @PostMapping
     public Encounter create(@RequestBody Encounter encounter) {
         patientAccessGuard.checkPatientAccess(encounter.getPatient() == null ? null : encounter.getPatient().getId());
+        encounter.setId(null);
+        encounter.setVersion(null);
         return encounterService.create(encounter);
     }
 
