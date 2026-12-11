@@ -45,6 +45,8 @@ Rows for an employee with no `or_block` produce no messages.
 
 ## Endpoints
 
+All `/api/interfaces/**` endpoints require an `Authorization: Bearer <token>` header for a user with the `ADMIN` role; other users get 403, missing or invalid tokens get 401.
+
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/interfaces/hr-pto-sync/errors` | error queue entries `{timestamp, exportDate, employeeId, code, message}` |

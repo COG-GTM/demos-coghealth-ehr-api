@@ -1,5 +1,6 @@
 package com.medchart.ehr.domain.patient;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -33,6 +34,7 @@ public class Patient {
     private String mrn;
 
     @Column(length = 11)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String ssn;
 
     @NotBlank

@@ -7,6 +7,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/v1/export")
+@PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 public class LegacyExportController {
 
@@ -74,5 +76,10 @@ public class LegacyExportController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=daily_report.csv")
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(data);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleInvalidRange(IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
     }
 }

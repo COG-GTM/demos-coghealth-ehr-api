@@ -44,6 +44,9 @@ public class User implements UserDetails {
     @Column(name = "role")
     private Set<Role> roles;
 
+    @Column(name = "provider_id")
+    private Long providerId;
+
     @Column(nullable = false)
     private Boolean enabled = true;
 
