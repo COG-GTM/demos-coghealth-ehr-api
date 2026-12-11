@@ -28,7 +28,7 @@ public class EncounterController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Encounter> getById(@PathVariable Long id) {
-        return encounterService.findByIdForProvider(id, patientAccessGuard.currentProviderId())
+        return encounterService.findByIdWithDetails(id)
                 .map(encounter -> {
                     patientAccessGuard.checkPatientAccess(encounter.getPatient().getId());
                     return ResponseEntity.ok(encounter);

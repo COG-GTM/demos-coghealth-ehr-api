@@ -8,6 +8,7 @@ import com.medchart.ehr.controller.LegacyExportController;
 import com.medchart.ehr.controller.PatientController;
 import com.medchart.ehr.domain.auth.User;
 import com.medchart.ehr.domain.encounter.Encounter;
+import com.medchart.ehr.domain.patient.Patient;
 import com.medchart.ehr.dto.PatientDTO;
 import com.medchart.ehr.legacy.EncounterExportService;
 import com.medchart.ehr.legacy.ReportGenerator;
@@ -28,9 +29,12 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -38,6 +42,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {
@@ -49,6 +54,7 @@ class ApiAccessControlTest {
     private static final String PROVIDER_TOKEN = "provider-token";
     private static final String UNLINKED_TOKEN = "unlinked-token";
     private static final String DISABLED_TOKEN = "disabled-token";
+    private static final String EXPIRED_TOKEN = "expired-token";
     private static final long OWN_PROVIDER_ID = 7L;
 
     @Autowired
@@ -71,6 +77,9 @@ class ApiAccessControlTest {
         User disabledAdmin = user("disabled-admin", User.Role.ADMIN, null);
         disabledAdmin.setEnabled(false);
         registerToken(DISABLED_TOKEN, disabledAdmin);
+        User expiredAdmin = user("expired-admin", User.Role.ADMIN, null);
+        expiredAdmin.setCredentialsNonExpired(false);
+        registerToken(EXPIRED_TOKEN, expiredAdmin);
 
         when(reportGenerator.generateDailyReport()).thenReturn("ID,MRN,SSN\n".getBytes());
         when(encounterExportService.exportPatientEncounterHistory(any())).thenReturn("history".getBytes());
@@ -159,6 +168,28 @@ class ApiAccessControlTest {
         mockMvc.perform(get("/v1/export/reports/daily").header(HttpHeaders.AUTHORIZATION, "Bearer " + DISABLED_TOKEN))
                 .andExpect(status().isUnauthorized());
         verify(reportGenerator, never()).generateDailyReport();
+    }
+
+    @Test
+    void expiredCredentialsTokenIsRejected() throws Exception {
+        mockMvc.perform(get("/v1/export/reports/daily").header(HttpHeaders.AUTHORIZATION, "Bearer " + EXPIRED_TOKEN))
+                .andExpect(status().isUnauthorized());
+        verify(reportGenerator, never()).generateDailyReport();
+    }
+
+    @Test
+    void encounterResponseOmitsPatientSsn() throws Exception {
+        Patient patient = new Patient();
+        patient.setId(1L);
+        patient.setSsn("000-12-3456");
+        Encounter encounter = new Encounter();
+        encounter.setId(5L);
+        encounter.setPatient(patient);
+        when(encounterService.findByIdWithDetails(5L)).thenReturn(Optional.of(encounter));
+
+        mockMvc.perform(get("/v1/encounters/5").header(HttpHeaders.AUTHORIZATION, "Bearer " + PROVIDER_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("3456"))));
     }
 
     @Test
