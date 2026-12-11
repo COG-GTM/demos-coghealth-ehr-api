@@ -167,12 +167,6 @@ public class ReportGenerator {
         } catch (IOException e) {
             log.error("Failed to read temp file", e);
             throw new RuntimeException(e);
-        } finally {
-            try {
-                Files.deleteIfExists(tempFile);
-            } catch (IOException e) {
-                log.warn("Failed to delete temp report file", e);
-            }
         }
     }
 }
