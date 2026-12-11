@@ -76,7 +76,8 @@ public class AuditAspect {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof User) {
             User user = (User) auth.getPrincipal();
-            return user.getFirstName() + " " + user.getLastName();
+            String fullName = user.getFirstName() + " " + user.getLastName();
+            return fullName.length() > 100 ? fullName.substring(0, 100) : fullName;
         }
         return "System User";
     }
@@ -102,7 +103,8 @@ public class AuditAspect {
         try {
             ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             if (attrs != null) {
-                return attrs.getRequest().getHeader("User-Agent");
+                String userAgent = attrs.getRequest().getHeader("User-Agent");
+                return userAgent != null && userAgent.length() > 200 ? userAgent.substring(0, 200) : userAgent;
             }
         } catch (Exception e) {
             log.debug("Could not get user agent", e);

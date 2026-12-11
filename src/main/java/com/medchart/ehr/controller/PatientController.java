@@ -46,11 +46,10 @@ public class PatientController {
         if (patientAccessGuard.hasOrgWideAccess()) {
             return ResponseEntity.ok(patientService.searchPatients(q, sort, pageable));
         }
-        Long providerId = patientAccessGuard.currentProviderId();
-        if (providerId == null) {
+        if (patientAccessGuard.currentProviderId() == null) {
             return ResponseEntity.ok(Page.empty(pageable));
         }
-        return ResponseEntity.ok(patientService.searchPatientsForProvider(q, providerId, pageable));
+        return ResponseEntity.ok(patientService.searchPatientsForProvider(q, pageable));
     }
 
     @PostMapping

@@ -6,6 +6,7 @@ import com.medchart.ehr.domain.patient.Patient;
 import com.medchart.ehr.dto.PatientDTO;
 import com.medchart.ehr.mapper.PatientMapper;
 import com.medchart.ehr.repository.PatientRepository;
+import com.medchart.ehr.security.PatientAccessGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -31,6 +32,7 @@ public class PatientService {
 
     private final PatientRepository patientRepository;
     private final PatientMapper patientMapper;
+    private final PatientAccessGuard patientAccessGuard;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -122,7 +124,8 @@ public class PatientService {
     }
 
     @AuditAccess(action = AuditAction.SEARCH, resourceType = "Patient", description = "Search own patients")
-    public Page<PatientDTO> searchPatientsForProvider(String searchTerm, Long providerId, Pageable pageable) {
+    public Page<PatientDTO> searchPatientsForProvider(String searchTerm, Pageable pageable) {
+        Long providerId = patientAccessGuard.currentProviderId();
         Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
         return patientRepository.searchPatientsForProvider(searchTerm, providerId, unsorted)
                 .map(patientMapper::toDto);
