@@ -53,6 +53,7 @@ class EncounterControllerResponseTest {
                 .andExpect(jsonPath("$.patient.lastName").value("Patient"))
                 .andExpect(jsonPath("$.attendingProvider.lastName").value("Provider"))
                 .andExpect(jsonPath("$.version").value(4))
+                .andExpect(jsonPath("$.createdBy").value("test-user"))
                 .andExpect(jsonPath("$.patient.version").value(2))
                 .andExpect(jsonPath("$.attendingProvider.version").value(5))
                 .andExpect(jsonPath("$.patient.ssn").doesNotExist())
@@ -111,6 +112,7 @@ class EncounterControllerResponseTest {
                 .encounterType(EncounterType.values()[0])
                 .status(EncounterStatus.SCHEDULED)
                 .encounterDateTime(LocalDateTime.of(2026, 1, 1, 9, 0))
+                .createdBy("test-user")
                 .version(4L)
                 .build();
     }

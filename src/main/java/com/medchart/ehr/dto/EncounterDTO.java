@@ -40,6 +40,7 @@ public class EncounterDTO {
     private String notes;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String createdBy;
     private Long version;
 
     @Data
@@ -110,6 +111,7 @@ public class EncounterDTO {
                 .notes(encounter.getNotes())
                 .createdAt(encounter.getCreatedAt())
                 .updatedAt(encounter.getUpdatedAt())
+                .createdBy(encounter.getCreatedBy())
                 .version(encounter.getVersion())
                 .build();
     }
