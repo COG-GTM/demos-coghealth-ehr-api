@@ -26,6 +26,8 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 API runs at http://localhost:8080/api
 
+**JWT signing key:** every route except login, register, health and the Swagger docs needs `Authorization: Bearer <token>`. Set `JWT_SECRET` to a random value of at least 64 bytes (for example `export JWT_SECRET=$(openssl rand -base64 64 | tr -d '\n')`). A shorter value stops startup. If `JWT_SECRET` is unset, the API uses a random key per process, so tokens stop working after a restart and do not work across instances.
+
 ### Quick Start (Local DB)
 
 If you prefer a local PostgreSQL instance, use the default profile with Docker infrastructure from [demos-coghealth-ehr-data](https://github.com/COG-GTM/demos-coghealth-ehr-data).
