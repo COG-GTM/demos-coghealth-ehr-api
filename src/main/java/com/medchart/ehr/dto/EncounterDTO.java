@@ -54,6 +54,7 @@ public class EncounterDTO {
         private String lastName;
         private LocalDate dateOfBirth;
         private Gender gender;
+        private Long version;
     }
 
     @Data
@@ -67,6 +68,7 @@ public class EncounterDTO {
         private String lastName;
         private String credentials;
         private String specialty;
+        private Long version;
     }
 
     public static EncounterDTO from(Encounter encounter) {
@@ -83,6 +85,7 @@ public class EncounterDTO {
                         .lastName(patient.getLastName())
                         .dateOfBirth(patient.getDateOfBirth())
                         .gender(patient.getGender())
+                        .version(patient.getVersion())
                         .build())
                 .attendingProvider(provider == null ? null : ProviderSummary.builder()
                         .id(provider.getId())
@@ -91,6 +94,7 @@ public class EncounterDTO {
                         .lastName(provider.getLastName())
                         .credentials(provider.getCredentials())
                         .specialty(provider.getSpecialty())
+                        .version(provider.getVersion())
                         .build())
                 .encounterType(encounter.getEncounterType())
                 .status(encounter.getStatus())

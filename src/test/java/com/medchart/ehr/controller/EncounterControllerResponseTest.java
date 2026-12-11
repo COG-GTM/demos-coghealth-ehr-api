@@ -52,6 +52,9 @@ class EncounterControllerResponseTest {
                 .andExpect(jsonPath("$.patient.mrn").value("MRN-TEST-1"))
                 .andExpect(jsonPath("$.patient.lastName").value("Patient"))
                 .andExpect(jsonPath("$.attendingProvider.lastName").value("Provider"))
+                .andExpect(jsonPath("$.version").value(4))
+                .andExpect(jsonPath("$.patient.version").value(2))
+                .andExpect(jsonPath("$.attendingProvider.version").value(5))
                 .andExpect(jsonPath("$.patient.ssn").doesNotExist())
                 .andExpect(jsonPath("$.patient.email").doesNotExist())
                 .andExpect(jsonPath("$.patient.phoneHome").doesNotExist())
@@ -90,6 +93,7 @@ class EncounterControllerResponseTest {
                 .phoneHome("555-0100")
                 .address(Address.builder().street1("1 Test St").city("Testville").state("TS").zipCode("00000").build())
                 .race("test-race")
+                .version(2L)
                 .build();
         Provider provider = Provider.builder()
                 .id(3L)
@@ -97,6 +101,7 @@ class EncounterControllerResponseTest {
                 .firstName("Test")
                 .lastName("Provider")
                 .providerType(ProviderType.values()[0])
+                .version(5L)
                 .build();
         return Encounter.builder()
                 .id(1L)
@@ -106,6 +111,7 @@ class EncounterControllerResponseTest {
                 .encounterType(EncounterType.values()[0])
                 .status(EncounterStatus.SCHEDULED)
                 .encounterDateTime(LocalDateTime.of(2026, 1, 1, 9, 0))
+                .version(4L)
                 .build();
     }
 }
