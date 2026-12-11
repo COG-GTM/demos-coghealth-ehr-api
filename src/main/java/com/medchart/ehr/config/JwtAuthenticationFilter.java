@@ -34,6 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             UserDetails userDetails = StringUtils.hasText(jwt) ? loadUserByUsername(jwt) : null;
             if (userDetails != null && userDetails.isEnabled() && userDetails.isAccountNonLocked()
+                    && userDetails.isAccountNonExpired() && userDetails.isCredentialsNonExpired()
                     && tokenProvider.validateToken(jwt, userDetails)) {
                 UsernamePasswordAuthenticationToken authentication = 
                     new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
