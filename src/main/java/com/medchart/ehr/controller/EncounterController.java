@@ -7,6 +7,7 @@ import com.medchart.ehr.service.EncounterService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestController
 @RequestMapping("/v1/encounters")
 public class EncounterController {
@@ -31,6 +33,8 @@ public class EncounterController {
         return encounterService.findByIdWithDetails(id)
                 .map(encounter -> {
                     patientAccessGuard.checkPatientAccess(encounter.getPatient().getId());
+                    log.info("Provider {} accessed encounter {}",
+                            patientAccessGuard.currentProviderId(), encounter.getEncounterNumber());
                     return ResponseEntity.ok(encounter);
                 })
                 .orElse(ResponseEntity.notFound().build());
