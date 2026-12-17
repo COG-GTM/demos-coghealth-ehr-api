@@ -28,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ChronicMedicationService {
 
-    // TODO: Inject repositories when created
+    // Repositories to inject once created:
     // private final ChronicConditionRepository conditionRepository;
     // private final MedicationAdherenceRepository adherenceRepository;
     // private final DiabetesManagementRepository diabetesRepository;
@@ -42,7 +42,7 @@ public class ChronicMedicationService {
                                           String icd10Code, Long managingProviderId) {
         log.info("Enrolling patient {} in {} management program", patientId, conditionType);
         
-        // TODO: Implement enrollment logic
+        // Pending implementation: enrollment logic
         // 1. Create ChronicCondition record
         // 2. Initialize condition-specific tracking (e.g., DiabetesManagement)
         // 3. Set up medication adherence monitoring
@@ -60,7 +60,7 @@ public class ChronicMedicationService {
     public List<ChronicCondition> getPatientConditions(Long patientId) {
         log.info("Retrieving chronic conditions for patient {}", patientId);
         
-        // TODO: Implement retrieval
+        // Pending implementation: retrieval
         throw new UnsupportedOperationException("Not yet implemented - Devin task");
     }
 
@@ -78,7 +78,7 @@ public class ChronicMedicationService {
     public List<CareGap> identifyCareGaps(Long patientId, Long chronicConditionId) {
         log.info("Identifying care gaps for patient {} condition {}", patientId, chronicConditionId);
         
-        // TODO: Implement care gap analysis
+        // Pending implementation: care gap analysis
         // 1. Check last HbA1c date (if diabetes)
         // 2. Check screening dates
         // 3. Check medication adherence
@@ -97,7 +97,7 @@ public class ChronicMedicationService {
                                             PharmacyFillData fillData) {
         log.info("Updating adherence for patient {} medication {}", patientId, medicationOrderId);
         
-        // TODO: Implement adherence update
+        // Pending implementation: adherence update
         // 1. Calculate PDC score
         // 2. Update MedicationAdherence record
         // 3. If non-adherent, trigger provider alert

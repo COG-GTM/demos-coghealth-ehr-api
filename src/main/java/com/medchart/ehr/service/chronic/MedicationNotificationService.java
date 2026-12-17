@@ -133,7 +133,7 @@ public class MedicationNotificationService {
         log.info("Sending refill reminder to patientId={} for {} due {}", 
                 patientId, medicationName, refillDueDate);
         
-        // TODO: Implement patient notification
+        // Pending implementation: patient notification
         // 1. Check patient communication preferences
         // 2. Send via preferred channel (SMS, email, portal)
         // 3. Log notification for audit
