@@ -16,6 +16,8 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,6 +49,12 @@ class ReportGeneratorTest {
         }
     }
 
+    private Set<Path> tempFiles(String prefix) throws IOException {
+        try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            return files.filter(p -> p.getFileName().toString().startsWith(prefix)).collect(Collectors.toSet());
+        }
+    }
+
     private Query queryReturning(List<?> rows) {
         Query query = mock(Query.class);
         when(query.getResultList()).thenReturn(rows);
@@ -72,21 +80,16 @@ class ReportGeneratorTest {
     void dailyReportReturnsRosterBytes() throws IOException {
         Query query = queryReturning(List.<Object[]>of(new Object[] {2L, "MRN-TEST-2"}));
         when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+        Set<Path> before = tempFiles("patient_roster_");
 
         byte[] content = reportGenerator.generateDailyReport();
 
-        String text = new String(content, StandardCharsets.UTF_8);
-        assertTrue(text.contains("2,MRN-TEST-2"));
-        try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
-            files.filter(p -> p.getFileName().toString().startsWith("patient_roster_")).forEach(generated::add);
-        }
-        assertTrue(generated.stream().anyMatch(p -> {
-            try {
-                return java.util.Arrays.equals(Files.readAllBytes(p), content);
-            } catch (IOException e) {
-                return false;
-            }
-        }));
+        Set<Path> created = tempFiles("patient_roster_");
+        created.removeAll(before);
+        generated.addAll(created);
+        assertEquals(1, created.size());
+        assertArrayEquals(Files.readAllBytes(created.iterator().next()), content);
+        assertTrue(new String(content, StandardCharsets.UTF_8).contains("2,MRN-TEST-2"));
     }
 
     @Test
@@ -125,10 +128,14 @@ class ReportGeneratorTest {
         when(entityManager.createNativeQuery(startsWith("SELECT pr.last_name"))).thenReturn(providers);
         when(entityManager.createNativeQuery(startsWith("SELECT COUNT(*)"))).thenReturn(count);
 
+        Set<Path> before = tempFiles("department_productivity_");
+
         String report = reportGenerator.generateDepartmentProductivityReport();
-        try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
-            files.filter(p -> p.getFileName().toString().startsWith("department_productivity_")).forEach(generated::add);
-        }
+
+        Set<Path> created = tempFiles("department_productivity_");
+        created.removeAll(before);
+        generated.addAll(created);
+        assertEquals(1, created.size());
 
         String nl = System.lineSeparator();
         assertTrue(report.startsWith("DEPARTMENT PRODUCTIVITY REPORT" + nl));
@@ -137,6 +144,6 @@ class ReportGeneratorTest {
         assertTrue(report.contains("  Beta: 0 encounters" + nl));
         verify(count).setParameter("pid", 1L);
         verify(count).setParameter("pid", -1L);
-        assertArrayEquals(report.getBytes(), Files.readAllBytes(generated.get(generated.size() - 1)));
+        assertArrayEquals(report.getBytes(), Files.readAllBytes(created.iterator().next()));
     }
 }
