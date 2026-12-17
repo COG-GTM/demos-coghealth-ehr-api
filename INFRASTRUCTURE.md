@@ -174,11 +174,9 @@ SPRING_DATASOURCE_PASSWORD: coghealth_dev_2024
 SPRING_REDIS_HOST: localhost
 SPRING_REDIS_PORT: 6379
 
-# Keycloak
-KEYCLOAK_AUTH_SERVER_URL: http://localhost:8180
-KEYCLOAK_REALM: coghealth
-KEYCLOAK_RESOURCE: coghealth-api
-KEYCLOAK_CREDENTIALS_SECRET: coghealth-api-secret-2024
+# OIDC (Keycloak realm `coghealth`; bearer tokens must be issued for this client)
+OIDC_ISSUER: http://localhost:8180/realms/coghealth
+OIDC_CLIENT_ID: coghealth-web
 
 # RabbitMQ
 SPRING_RABBITMQ_HOST: localhost
