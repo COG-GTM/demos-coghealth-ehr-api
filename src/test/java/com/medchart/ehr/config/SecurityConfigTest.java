@@ -48,7 +48,9 @@ class SecurityConfigTest {
 
     @Test
     void legacyPasswordLoginIsGone() throws Exception {
-        mockMvc.perform(post("/auth/login").with(jwt())).andExpect(status().isNotFound());
-        mockMvc.perform(post("/auth/register").with(jwt())).andExpect(status().isNotFound());
+        for (String prefix : new String[] {"/auth", "/api/auth"}) {
+            mockMvc.perform(post(prefix + "/login").with(jwt())).andExpect(status().isNotFound());
+            mockMvc.perform(post(prefix + "/register").with(jwt())).andExpect(status().isNotFound());
+        }
     }
 }
