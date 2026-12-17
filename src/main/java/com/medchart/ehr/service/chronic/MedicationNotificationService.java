@@ -43,8 +43,8 @@ public class MedicationNotificationService {
     public CompletableFuture<Void> sendNonAdherenceAlert(Long providerId, Long patientId,
                                                           String patientMrn, String patientName,
                                                           String medicationName, double pdcScore) {
-        log.warn("ALERT: Patient {} ({}) non-adherent to {} - PDC: {}%", 
-                patientName, patientMrn, medicationName, pdcScore * 100);
+        log.warn("ALERT: patientId={} non-adherent to {} - PDC: {}%", 
+                patientId, medicationName, pdcScore * 100);
         
         String subject = "Medication Non-Adherence Alert: " + patientName;
         String message = String.format(
@@ -78,8 +78,7 @@ public class MedicationNotificationService {
     public CompletableFuture<Void> sendCareGapAlert(Long providerId, Long patientId,
                                                      String patientMrn, String patientName,
                                                      String gapType, String gapDescription) {
-        log.info("CARE GAP: Patient {} ({}) - {}: {}", 
-                patientName, patientMrn, gapType, gapDescription);
+        log.info("CARE GAP: patientId={} - {}", patientId, gapType);
         
         String subject = "Care Gap Alert: " + patientName + " - " + gapType;
         String message = String.format(
@@ -113,8 +112,8 @@ public class MedicationNotificationService {
                                                          String patientMrn, String patientName,
                                                          String labName, String labValue,
                                                          String criticalThreshold) {
-        log.warn("CRITICAL LAB: Patient {} ({}) - {} = {} (threshold: {})", 
-                patientName, patientMrn, labName, labValue, criticalThreshold);
+        log.warn("CRITICAL LAB: patientId={} - {} exceeded critical threshold", 
+                patientId, labName);
         
         return providerNotificationService.sendCriticalAlert(
             providerId, patientId, patientMrn,
@@ -131,8 +130,8 @@ public class MedicationNotificationService {
     public CompletableFuture<Void> sendRefillReminder(Long patientId, String patientMrn,
                                                        String patientPhone, String medicationName,
                                                        java.time.LocalDate refillDueDate) {
-        log.info("Sending refill reminder to patient {} for {} due {}", 
-                patientMrn, medicationName, refillDueDate);
+        log.info("Sending refill reminder to patientId={} for {} due {}", 
+                patientId, medicationName, refillDueDate);
         
         // TODO: Implement patient notification
         // 1. Check patient communication preferences

@@ -3,6 +3,7 @@ package com.medchart.ehr.service.chronic;
 import com.medchart.ehr.audit.AuditAccess;
 import com.medchart.ehr.audit.AuditAction;
 import com.medchart.ehr.domain.chronic.MedicationAdherence;
+import com.medchart.ehr.util.PiiMasker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -91,7 +92,7 @@ public class MedicationAdherenceTracker {
     public void processPharmacyFill(String patientMrn, String ndc, LocalDate fillDate,
                                     int daysSupply, String pharmacyNpi) {
         log.info("Processing pharmacy fill for patient {} NDC {} on {}", 
-                patientMrn, ndc, fillDate);
+                PiiMasker.maskIdentifier(patientMrn), ndc, fillDate);
         
         // TODO: Implement fill processing
         // 1. Match NDC to medication order

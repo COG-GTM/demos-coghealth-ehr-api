@@ -1,6 +1,7 @@
 package com.medchart.ehr.legacy;
 
 import com.medchart.ehr.domain.patient.Patient;
+import com.medchart.ehr.util.PiiMasker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ public class LegacyPatientLookup {
             query.setParameter(1, mrn);
             return (Patient) query.getSingleResult();
         } catch (Exception e) {
-            log.warn("Patient not found for MRN: " + mrn);
+            log.warn("Patient not found for MRN: {}", PiiMasker.maskIdentifier(mrn));
             return null;
         }
     }

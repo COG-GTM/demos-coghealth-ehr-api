@@ -69,8 +69,9 @@ public class ProviderService {
     }
 
     public Provider save(Provider provider) {
-        log.info("Saving provider: {} {}", provider.getFirstName(), provider.getLastName());
-        return providerRepository.save(provider);
+        Provider saved = providerRepository.save(provider);
+        log.info("Saved provider with id: {}", saved.getId());
+        return saved;
     }
 
     public void deactivate(Long id) {
