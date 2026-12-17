@@ -30,5 +30,57 @@ jobs:
       - name: Test
         run: mvn test -B
 
+      - name: Line coverage summary
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1{m+=$8;c+=$9} END{printf "JaCoCo line coverage: %.1f%% (%d/%d lines)\n",100*c/(c+m),c,c+m}' target/site/jacoco/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload JaCoCo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+          if-no-files-found: ignore
+
       - name: Verify
         run: mvn verify -B -DskipTests
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Test with coverage
+        run: npm run coverage
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e "const t=require('./coverage/coverage-summary.json').total.lines; console.log('Vitest line coverage: ' + t.pct + '% (' + t.covered + '/' + t.total + ' lines)')" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Vitest coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-coverage
+          path: frontend/coverage
+          if-no-files-found: ignore
