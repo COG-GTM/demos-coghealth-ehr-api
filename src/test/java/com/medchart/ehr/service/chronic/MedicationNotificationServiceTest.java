@@ -45,7 +45,7 @@ class MedicationNotificationServiceTest {
 
         verify(providerNotificationService).notifyProvider(eq(5L), isNull(), isNull(), eq(NotificationType.IN_APP),
                 eq("Medication Non-Adherence Alert: Test Patient"), message.capture(), metadata.capture());
-        assertTrue(message.getValue().contains("PDC score of 65.0% for Metformin"));
+        assertTrue(message.getValue().contains(String.format("PDC score of %.1f%% for Metformin", 65.0)));
         assertEquals("NON_ADHERENCE", metadata.getValue().get("alertType"));
         assertEquals(0.65, metadata.getValue().get("pdcScore"));
     }

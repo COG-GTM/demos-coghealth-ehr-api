@@ -59,8 +59,8 @@ class EncounterServiceTest {
         Encounter savedSecond = service.create(second);
 
         String year = String.valueOf(LocalDate.now().getYear());
-        assertEquals("ENC-" + year + "-000101", savedFirst.getEncounterNumber());
-        assertEquals("ENC-" + year + "-000102", savedSecond.getEncounterNumber());
+        assertEquals(String.format("ENC-%s-%06d", year, 101), savedFirst.getEncounterNumber());
+        assertEquals(String.format("ENC-%s-%06d", year, 102), savedSecond.getEncounterNumber());
         assertEquals(EncounterStatus.SCHEDULED, savedFirst.getStatus());
     }
 
