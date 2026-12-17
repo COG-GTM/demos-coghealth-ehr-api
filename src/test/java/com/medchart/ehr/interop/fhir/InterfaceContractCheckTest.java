@@ -25,9 +25,11 @@ class InterfaceContractCheckTest {
 
     private HrExportReader reader;
     private InterfaceContractCheck check;
+    private String previousReportDir;
 
     @BeforeEach
     void setUp() {
+        previousReportDir = System.getProperty(InterfaceContractCheck.REPORT_DIR_PROPERTY);
         System.setProperty(InterfaceContractCheck.REPORT_DIR_PROPERTY, reportDir.toString());
         reader = mock(HrExportReader.class);
         check = new InterfaceContractCheck(reader, new DepartmentMapping(), new FhirR4ExportService(),
@@ -36,7 +38,11 @@ class InterfaceContractCheckTest {
 
     @AfterEach
     void tearDown() {
-        System.clearProperty(InterfaceContractCheck.REPORT_DIR_PROPERTY);
+        if (previousReportDir == null) {
+            System.clearProperty(InterfaceContractCheck.REPORT_DIR_PROPERTY);
+        } else {
+            System.setProperty(InterfaceContractCheck.REPORT_DIR_PROPERTY, previousReportDir);
+        }
     }
 
     @Test
