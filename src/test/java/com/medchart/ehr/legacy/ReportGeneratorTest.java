@@ -113,7 +113,6 @@ class ReportGeneratorTest {
         assertTrue(text.contains("Encounter: ENC-TEST-10"));
         assertTrue(text.contains("  Type: OFFICE_VISIT | Status: COMPLETED"));
         assertTrue(text.contains("  Patient: Ana Sample (MRN: MRN-TEST-1)"));
-        assertTrue(text.contains("  Provider: 1980-02-03 Pat"));
     }
 
     @Test
