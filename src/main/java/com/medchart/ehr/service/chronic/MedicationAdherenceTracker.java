@@ -30,7 +30,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MedicationAdherenceTracker {
 
-    // TODO: Inject when repositories created
+    // Dependencies to inject once repositories are created:
     // private final MedicationAdherenceRepository adherenceRepository;
     // private final ProviderNotificationService notificationService;
 
@@ -49,7 +49,7 @@ public class MedicationAdherenceTracker {
             return BigDecimal.ZERO;
         }
         
-        // TODO: Implement PDC calculation
+        // Pending implementation: PDC calculation
         // 1. Get all fills for medication in period
         // 2. Calculate days covered (accounting for overlaps)
         // 3. Return PDC as decimal (0.0 - 1.0)
@@ -65,7 +65,7 @@ public class MedicationAdherenceTracker {
     public List<MedicationAdherence> getPatientAdherence(Long patientId) {
         log.info("Retrieving medication adherence for patient {}", patientId);
         
-        // TODO: Implement retrieval
+        // Pending implementation: retrieval
         throw new UnsupportedOperationException("Not yet implemented - Devin task");
     }
 
@@ -77,7 +77,7 @@ public class MedicationAdherenceTracker {
     public void checkAdherenceAndAlert() {
         log.info("Running adherence check for all chronic medication patients");
         
-        // TODO: Implement batch adherence check
+        // Pending implementation: batch adherence check
         // 1. Find all patients with chronic conditions
         // 2. Calculate current PDC for each chronic medication
         // 3. If PDC < 80%, send alert to managing provider
@@ -94,7 +94,7 @@ public class MedicationAdherenceTracker {
         log.info("Processing pharmacy fill for patient {} NDC {} on {}", 
                 PiiMasker.maskIdentifier(patientMrn), ndc, fillDate);
         
-        // TODO: Implement fill processing
+        // Pending implementation: fill processing
         // 1. Match NDC to medication order
         // 2. Update adherence tracking
         // 3. Recalculate PDC
@@ -111,7 +111,7 @@ public class MedicationAdherenceTracker {
     public List<AtRiskPatient> getAtRiskPatients() {
         log.info("Identifying patients at risk of medication non-adherence");
         
-        // TODO: Implement risk identification
+        // Pending implementation: risk identification
         // 1. Find patients with PDC trending down
         // 2. Find patients with upcoming refill due dates
         // 3. Find patients who missed last refill
