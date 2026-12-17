@@ -40,7 +40,7 @@ mvn spring-boot:run
 - Spring Boot 2.7.x
 - PostgreSQL (Neon cloud or local)
 - Flyway (schema migrations)
-- JJWT (authentication tokens)
+- Spring Security OAuth2 Resource Server (OIDC bearer tokens)
 
 ## Database
 
@@ -73,14 +73,14 @@ src/main/java/com/medchart/ehr/
 ├── dto/             # Data transfer objects
 ├── repository/      # JPA repositories
 ├── service/         # Business logic
-├── config/          # Security & JWT configuration
+├── config/          # Security & OIDC configuration
 ├── audit/           # HIPAA audit logging
 └── mapper/          # Entity/DTO mappers
 ```
 
 ## Security
 
-JWT-based authentication. CORS allows `localhost:5173`, `localhost:5178`, `localhost:3000`.
+OIDC bearer-token authentication: tokens are validated against the provider in `OIDC_ISSUER` (JWKS signature, expiry, issuer, and `OIDC_CLIENT_ID` in `aud` or `azp`). The frontend signs in with authorization code + PKCE via `VITE_OIDC_ISSUER` / `VITE_OIDC_CLIENT_ID` (scope `openid` by default; set `VITE_OIDC_SCOPE`, e.g. `openid profile email`, when the provider defines those scopes). CORS allows `localhost:5173`, `localhost:5178`, `localhost:3000`.
 
 ## Useful Commands
 

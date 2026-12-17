@@ -54,9 +54,9 @@ logging:
 
 medchart:
   security:
-    jwt:
-      secret: ${JWT_SECRET:dev-secret-key-change-in-production}
-      expiration: 86400000
+    oidc:
+      issuer: ${OIDC_ISSUER:}
+      client-id: ${OIDC_CLIENT_ID:}
   audit:
     enabled: true
     async: true
