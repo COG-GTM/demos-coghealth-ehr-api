@@ -53,4 +53,22 @@ class AuditRequestContextTest {
         assertEquals("dr.test", AuditRequestContext.currentUserId());
         assertEquals("ROLE_PHYSICIAN", AuditRequestContext.currentUserRole());
     }
+
+    @Test
+    void capsForwardedAddressToAuditColumnLength() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("X-Forwarded-For", "x".repeat(80) + ", 10.0.0.1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        assertEquals("x".repeat(50), AuditRequestContext.clientIpAddress());
+    }
+
+    @Test
+    void usesFirstForwardedAddress() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("X-Forwarded-For", "203.0.113.7, 10.0.0.1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        assertEquals("203.0.113.7", AuditRequestContext.clientIpAddress());
+    }
 }

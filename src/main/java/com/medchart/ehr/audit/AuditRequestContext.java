@@ -23,6 +23,8 @@ public final class AuditRequestContext {
     public static final String ANONYMOUS_USER_ID = "anonymous";
     public static final String ANONYMOUS_USER_NAME = "Anonymous";
 
+    private static final int MAX_IP_ADDRESS_LENGTH = 50;
+
     private AuditRequestContext() {
     }
 
@@ -59,10 +61,10 @@ public final class AuditRequestContext {
             if (attrs != null) {
                 HttpServletRequest request = attrs.getRequest();
                 String xForwardedFor = request.getHeader("X-Forwarded-For");
-                if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-                    return xForwardedFor.split(",")[0].trim();
-                }
-                return request.getRemoteAddr();
+                String ip = xForwardedFor != null && !xForwardedFor.isEmpty()
+                        ? xForwardedFor.split(",")[0].trim()
+                        : request.getRemoteAddr();
+                return ip != null && ip.length() > MAX_IP_ADDRESS_LENGTH ? ip.substring(0, MAX_IP_ADDRESS_LENGTH) : ip;
             }
         } catch (Exception e) {
             log.debug("Could not get client IP", e);
