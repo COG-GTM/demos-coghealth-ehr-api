@@ -66,15 +66,14 @@ public class EncounterExportService {
             "SELECT mrn, first_name, last_name, ssn, date_of_birth FROM patients WHERE id = ?1");
         patientQuery.setParameter(1, patientId);
         Object[] patientData = (Object[]) patientQuery.getSingleResult();
+        patientAccessLogger.logAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
+                patientId, null, AuditAction.EXPORT, "Encounter", "Patient encounter history export",
+                AuditRequestContext.clientIpAddress(), null);
         
         Query encounterQuery = entityManager.createNativeQuery(
             "SELECT * FROM encounters WHERE patient_id = ?1 ORDER BY encounter_date_time DESC");
         encounterQuery.setParameter(1, patientId);
         List<Object[]> encounters = encounterQuery.getResultList();
-        patientAccessLogger.logAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
-                patientId, null, AuditAction.EXPORT, "Encounter",
-                "Patient encounter history export [" + encounters.size() + " encounters]",
-                AuditRequestContext.clientIpAddress(), null);
         
         StringBuilder export = new StringBuilder();
         export.append("Patient Encounter History Report\n");

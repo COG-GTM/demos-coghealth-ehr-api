@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
@@ -74,9 +75,25 @@ class EncounterExportServiceTest {
         ArgumentCaptor<String> reason = ArgumentCaptor.forClass(String.class);
         verify(patientAccessLogger).logAccess(eq("system"), eq("System User"), eq(42L), isNull(),
                 eq(AuditAction.EXPORT), eq("Encounter"), reason.capture(), any(), isNull());
-        assertTrue(reason.getValue().contains("[1 encounters]"));
+        assertTrue(reason.getValue().startsWith("Patient encounter history export"));
         assertFalse(reason.getValue().contains("000-00-0000"));
         assertFalse(reason.getValue().contains("MRN-TEST-1"));
+    }
+
+    @Test
+    void patientHistoryExportAuditsPatientReadEvenIfEncounterQueryFails() {
+        Query patientQuery = mock(Query.class);
+        when(patientQuery.getSingleResult()).thenReturn(
+                new Object[] {"MRN-TEST-1", "Ana", "Sample", "000-00-0000", "1980-02-03"});
+        Query encounterQuery = mock(Query.class);
+        when(encounterQuery.getResultList()).thenThrow(new IllegalStateException("db down"));
+        when(entityManager.createNativeQuery(contains("FROM patients"))).thenReturn(patientQuery);
+        when(entityManager.createNativeQuery(contains("FROM encounters"))).thenReturn(encounterQuery);
+
+        assertThrows(IllegalStateException.class, () -> encounterExportService.exportPatientEncounterHistory(42L));
+
+        verify(patientAccessLogger).logAccess(eq("system"), eq("System User"), eq(42L), isNull(),
+                eq(AuditAction.EXPORT), eq("Encounter"), any(), any(), isNull());
     }
 
     @Test
