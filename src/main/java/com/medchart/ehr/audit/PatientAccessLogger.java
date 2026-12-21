@@ -120,8 +120,12 @@ public class PatientAccessLogger {
         event.setIpAddress(ipAddress);
         event.setTimestamp(LocalDateTime.now());
         event.setSuccess(true);
-        
-        auditEventRepository.save(event);
+
+        try {
+            auditEventRepository.save(event);
+        } catch (RuntimeException e) {
+            log.error("Failed to save bulk access audit event for {}", resourceType, e);
+        }
     }
 
     /**
