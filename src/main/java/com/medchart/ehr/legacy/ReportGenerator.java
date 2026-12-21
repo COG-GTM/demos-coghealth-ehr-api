@@ -39,7 +39,7 @@ public class ReportGenerator {
         
         Query query = entityManager.createNativeQuery(sql);
         List<Object[]> results = query.getResultList();
-        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+        patientAccessLogger.logBulkAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
                 AuditAction.EXPORT, "PatientRoster", results.size(), "Patient roster report",
                 AuditRequestContext.clientIpAddress());
         
@@ -79,7 +79,7 @@ public class ReportGenerator {
         query.setParameter(1, startDate);
         query.setParameter(2, endDate);
         List<Object[]> results = query.getResultList();
-        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+        patientAccessLogger.logBulkAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
                 AuditAction.EXPORT, "EncounterSummary", results.size(),
                 "Encounter summary report for " + startDate + " to " + endDate, AuditRequestContext.clientIpAddress());
         
@@ -147,7 +147,7 @@ public class ReportGenerator {
             report.append(System.lineSeparator());
         }
 
-        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+        patientAccessLogger.logBulkAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
                 AuditAction.EXPORT, "DepartmentProductivity", providerCount, "Department productivity report",
                 AuditRequestContext.clientIpAddress());
 

@@ -28,7 +28,7 @@ Open compliance gaps tracked for remediation:
 4. **ReportGenerator.java** - Writes PHI to temp files without cleanup
 5. **15+ endpoints** - Missing access logging
 
-`EncounterExportService` and `ReportGenerator` exports/reports (`/v1/export/*`) record an `AuditAction.EXPORT` event via `PatientAccessLogger` after each query; user and IP come from `audit/AuditRequestContext`.
+`EncounterExportService` and `ReportGenerator` exports/reports (`/v1/export/*`) record an `AuditAction.EXPORT` event via `PatientAccessLogger` after each query; the authenticated user (or `system`) and IP come from `audit/AuditRequestContext`.
 
 ## Patterns to Follow
 

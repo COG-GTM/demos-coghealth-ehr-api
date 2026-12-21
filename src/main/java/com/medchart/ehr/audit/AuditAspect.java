@@ -27,11 +27,11 @@ public class AuditAspect {
         AuditAccess auditAccess = method.getAnnotation(AuditAccess.class);
 
         Long patientId = extractPatientId(joinPoint.getArgs());
-        String userId = AuditRequestContext.CURRENT_USER_ID;
+        String userId = AuditRequestContext.currentUserId();
 
         AuditEvent.AuditEventBuilder eventBuilder = AuditEvent.builder()
                 .userId(userId)
-                .userName(AuditRequestContext.CURRENT_USER_NAME)
+                .userName(AuditRequestContext.currentUserRole())
                 .patientId(patientId)
                 .action(auditAccess.action())
                 .resourceType(auditAccess.resourceType())

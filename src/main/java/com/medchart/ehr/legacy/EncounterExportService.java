@@ -39,7 +39,7 @@ public class EncounterExportService {
         query.setParameter(2, endDate.plusDays(1).atStartOfDay());
         
         List<Object[]> results = query.getResultList();
-        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+        patientAccessLogger.logBulkAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
                 AuditAction.EXPORT, "Encounter", results.size(),
                 "Encounter CSV export for " + startDate + " to " + endDate, AuditRequestContext.clientIpAddress());
         
@@ -71,7 +71,7 @@ public class EncounterExportService {
             "SELECT * FROM encounters WHERE patient_id = ?1 ORDER BY encounter_date_time DESC");
         encounterQuery.setParameter(1, patientId);
         List<Object[]> encounters = encounterQuery.getResultList();
-        patientAccessLogger.logAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+        patientAccessLogger.logAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
                 patientId, null, AuditAction.EXPORT, "Encounter",
                 "Patient encounter history export [" + encounters.size() + " encounters]",
                 AuditRequestContext.clientIpAddress(), null);
@@ -104,7 +104,7 @@ public class EncounterExportService {
             "FROM patients WHERE active = true");
         
         List<Object[]> patients = query.getResultList();
-        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+        patientAccessLogger.logBulkAccess(AuditRequestContext.currentUserId(), AuditRequestContext.currentUserRole(),
                 AuditAction.EXPORT, "Patient", patients.size(), "Active patient file export",
                 AuditRequestContext.clientIpAddress());
         

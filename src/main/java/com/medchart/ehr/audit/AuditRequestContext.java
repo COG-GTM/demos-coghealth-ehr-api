@@ -1,10 +1,15 @@
 package com.medchart.ehr.audit;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.stream.Collectors;
 
 /**
  * Single source of the acting user and client address for audit events,
@@ -13,10 +18,31 @@ import javax.servlet.http.HttpServletRequest;
 @Slf4j
 public final class AuditRequestContext {
 
-    public static final String CURRENT_USER_ID = "system";
-    public static final String CURRENT_USER_NAME = "System User";
+    public static final String SYSTEM_USER_ID = "system";
+    public static final String SYSTEM_USER_NAME = "System User";
 
     private AuditRequestContext() {
+    }
+
+    public static String currentUserId() {
+        Authentication auth = authenticatedUser();
+        return auth != null ? auth.getName() : SYSTEM_USER_ID;
+    }
+
+    public static String currentUserRole() {
+        Authentication auth = authenticatedUser();
+        if (auth == null || auth.getAuthorities().isEmpty()) {
+            return SYSTEM_USER_NAME;
+        }
+        return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(","));
+    }
+
+    private static Authentication authenticatedUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        return auth;
     }
 
     public static String clientIpAddress() {
