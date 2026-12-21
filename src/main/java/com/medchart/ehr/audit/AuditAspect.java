@@ -26,9 +26,12 @@ public class AuditAspect {
         AuditAccess auditAccess = method.getAnnotation(AuditAccess.class);
 
         PatientIdSource patientIdSource = auditAccess.patientIdSource();
-        Long patientId = patientIdSource == PatientIdSource.FIRST_LONG_ARGUMENT
-                ? extractPatientId(joinPoint.getArgs())
-                : null;
+        Long patientId = null;
+        if (patientIdSource == PatientIdSource.FIRST_LONG_ARGUMENT) {
+            patientId = extractPatientId(joinPoint.getArgs());
+        } else if (patientIdSource == PatientIdSource.RESULT) {
+            patientId = extractPatientIdFromArguments(joinPoint.getArgs());
+        }
         String userId = getCurrentUserId();
 
         AuditEvent.AuditEventBuilder eventBuilder = AuditEvent.builder()
@@ -44,7 +47,8 @@ public class AuditAspect {
         try {
             Object result = joinPoint.proceed();
             if (patientIdSource == PatientIdSource.RESULT) {
-                eventBuilder.patientId(extractPatientIdFromResult(result));
+                Long resultPatientId = extractPatientIdFromResult(result);
+                eventBuilder.patientId(resultPatientId != null ? resultPatientId : patientId);
             }
             eventBuilder.success(true);
             auditService.saveAuditEventAsync(eventBuilder.build());
@@ -61,6 +65,15 @@ public class AuditAspect {
         for (Object arg : args) {
             if (arg instanceof Long) {
                 return (Long) arg;
+            }
+        }
+        return null;
+    }
+
+    private Long extractPatientIdFromArguments(Object[] args) {
+        for (Object arg : args) {
+            if (arg instanceof PatientScoped) {
+                return extractPatientIdFromResult(arg);
             }
         }
         return null;

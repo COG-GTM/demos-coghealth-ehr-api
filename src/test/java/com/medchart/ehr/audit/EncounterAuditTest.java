@@ -176,4 +176,17 @@ class EncounterAuditTest {
         assertEquals("Encounter", event.getResourceType());
         assertEquals(PATIENT_ID, event.getPatientId());
     }
+
+    @Test
+    void failedCreateStillRecordsPatientFromArgument() {
+        when(repository.save(any(Encounter.class))).thenThrow(new IllegalStateException("db down"));
+        Encounter created = new Encounter();
+        created.setPatient(Patient.builder().id(PATIENT_ID).build());
+
+        assertThrows(IllegalStateException.class, () -> service.create(created));
+
+        AuditEvent event = auditEvents(1).get(0);
+        assertFalse(event.getSuccess());
+        assertEquals(PATIENT_ID, event.getPatientId());
+    }
 }
