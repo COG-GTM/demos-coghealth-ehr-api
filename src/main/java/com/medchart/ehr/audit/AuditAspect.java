@@ -7,11 +7,9 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
+import java.util.Optional;
 
 @Aspect
 @Component
@@ -27,7 +25,10 @@ public class AuditAspect {
         Method method = signature.getMethod();
         AuditAccess auditAccess = method.getAnnotation(AuditAccess.class);
 
-        Long patientId = extractPatientId(joinPoint.getArgs());
+        PatientIdSource patientIdSource = auditAccess.patientIdSource();
+        Long patientId = patientIdSource == PatientIdSource.FIRST_LONG_ARGUMENT
+                ? extractPatientId(joinPoint.getArgs())
+                : null;
         String userId = getCurrentUserId();
 
         AuditEvent.AuditEventBuilder eventBuilder = AuditEvent.builder()
@@ -37,11 +38,14 @@ public class AuditAspect {
                 .action(auditAccess.action())
                 .resourceType(auditAccess.resourceType())
                 .description(auditAccess.description())
-                .ipAddress(getClientIpAddress())
-                .userAgent(getUserAgent());
+                .ipAddress(AuditRequestContext.clientIpAddress())
+                .userAgent(AuditRequestContext.userAgent());
 
         try {
             Object result = joinPoint.proceed();
+            if (patientIdSource == PatientIdSource.RESULT) {
+                eventBuilder.patientId(extractPatientIdFromResult(result));
+            }
             eventBuilder.success(true);
             auditService.saveAuditEventAsync(eventBuilder.build());
             return result;
@@ -62,40 +66,24 @@ public class AuditAspect {
         return null;
     }
 
+    private Long extractPatientIdFromResult(Object result) {
+        Object value = result instanceof Optional ? ((Optional<?>) result).orElse(null) : result;
+        if (!(value instanceof PatientScoped)) {
+            return null;
+        }
+        try {
+            return ((PatientScoped) value).auditPatientId();
+        } catch (RuntimeException e) {
+            log.debug("Could not resolve patient id from audited result", e);
+            return null;
+        }
+    }
+
     private String getCurrentUserId() {
         return "system";
     }
 
     private String getCurrentUserName() {
         return "System User";
-    }
-
-    private String getClientIpAddress() {
-        try {
-            ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attrs != null) {
-                HttpServletRequest request = attrs.getRequest();
-                String xForwardedFor = request.getHeader("X-Forwarded-For");
-                if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-                    return xForwardedFor.split(",")[0].trim();
-                }
-                return request.getRemoteAddr();
-            }
-        } catch (Exception e) {
-            log.debug("Could not get client IP", e);
-        }
-        return null;
-    }
-
-    private String getUserAgent() {
-        try {
-            ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attrs != null) {
-                return attrs.getRequest().getHeader("User-Agent");
-            }
-        } catch (Exception e) {
-            log.debug("Could not get user agent", e);
-        }
-        return null;
     }
 }

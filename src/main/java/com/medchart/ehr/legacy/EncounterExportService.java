@@ -1,5 +1,9 @@
 package com.medchart.ehr.legacy;
 
+import com.medchart.ehr.audit.AuditAccess;
+import com.medchart.ehr.audit.AuditAction;
+import com.medchart.ehr.audit.AuditRequestContext;
+import com.medchart.ehr.audit.PatientAccessLogger;
 import com.medchart.ehr.domain.encounter.Encounter;
 import com.medchart.ehr.domain.patient.Patient;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +24,11 @@ public class EncounterExportService {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private PatientAccessLogger patientAccessLogger;
+
+    private static final String AUDIT_USER_ROLE = "system";
 
     public byte[] exportEncountersForDateRange(LocalDate startDate, LocalDate endDate) {
         String sql = "SELECT e.id, e.encounter_number, e.encounter_type, e.status, e.encounter_date_time, " +
@@ -49,9 +58,13 @@ public class EncounterExportService {
         }
         
         log.info("Exported {} encounters for date range {} to {}", results.size(), startDate, endDate);
+        patientAccessLogger.logBulkAccess(null, AUDIT_USER_ROLE, AuditAction.EXPORT, "Encounter", results.size(),
+                "Export encounters for date range " + startDate + " to " + endDate, AuditRequestContext.clientIpAddress());
         return csv.toString().getBytes();
     }
 
+    @AuditAccess(action = AuditAction.EXPORT, resourceType = "Encounter",
+                 description = "Export patient encounter history")
     public byte[] exportPatientEncounterHistory(Long patientId) {
         Query patientQuery = entityManager.createNativeQuery(
             "SELECT mrn, first_name, last_name, ssn, date_of_birth FROM patients WHERE id = ?1");
@@ -80,7 +93,9 @@ public class EncounterExportService {
             export.append("Status: ").append(enc[4]).append("\n");
             export.append("-".repeat(40)).append("\n");
         }
-        
+
+        patientAccessLogger.logBulkAccess(null, AUDIT_USER_ROLE, AuditAction.EXPORT, "Encounter", encounters.size(),
+                "Export patient encounter history", AuditRequestContext.clientIpAddress());
         return export.toString().getBytes();
     }
 
@@ -106,5 +121,7 @@ public class EncounterExportService {
             log.error("Failed to export patients to file", e);
             throw new RuntimeException("Export failed", e);
         }
+        patientAccessLogger.logBulkAccess(null, AUDIT_USER_ROLE, AuditAction.EXPORT, "Patient", patients.size(),
+                "Export active patients to file", AuditRequestContext.clientIpAddress());
     }
 }

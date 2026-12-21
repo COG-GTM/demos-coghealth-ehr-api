@@ -1,5 +1,8 @@
 package com.medchart.ehr.legacy;
 
+import com.medchart.ehr.audit.AuditAction;
+import com.medchart.ehr.audit.AuditRequestContext;
+import com.medchart.ehr.audit.PatientAccessLogger;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,11 @@ public class ReportGenerator {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private PatientAccessLogger patientAccessLogger;
+
+    private static final String AUDIT_USER_ROLE = "system";
 
     private static final String TEMP_DIR = System.getProperty("java.io.tmpdir");
 
@@ -54,6 +62,8 @@ public class ReportGenerator {
         }
         
         log.info("Generated patient roster at: {}", filePath);
+        patientAccessLogger.logBulkAccess(null, AUDIT_USER_ROLE, AuditAction.EXPORT, "Patient", results.size(),
+                "Generate patient roster report", AuditRequestContext.clientIpAddress());
         return filePath;
     }
 
@@ -98,6 +108,8 @@ public class ReportGenerator {
         }
         
         log.info("Generated encounter summary at: {}", filePath);
+        patientAccessLogger.logBulkAccess(null, AUDIT_USER_ROLE, AuditAction.EXPORT, "Encounter", results.size(),
+                "Generate encounter summary report", AuditRequestContext.clientIpAddress());
         return filePath;
     }
 

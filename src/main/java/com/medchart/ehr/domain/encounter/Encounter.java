@@ -1,5 +1,6 @@
 package com.medchart.ehr.domain.encounter;
 
+import com.medchart.ehr.audit.PatientScoped;
 import com.medchart.ehr.domain.patient.Patient;
 import com.medchart.ehr.domain.provider.Provider;
 import lombok.*;
@@ -23,7 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Encounter {
+public class Encounter implements PatientScoped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -98,5 +99,10 @@ public class Encounter {
     public void addDiagnosis(EncounterDiagnosis diagnosis) {
         diagnoses.add(diagnosis);
         diagnosis.setEncounter(this);
+    }
+
+    @Override
+    public Long auditPatientId() {
+        return patient != null ? patient.getId() : null;
     }
 }
