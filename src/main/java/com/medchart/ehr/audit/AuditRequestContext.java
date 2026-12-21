@@ -20,18 +20,26 @@ public final class AuditRequestContext {
 
     public static final String SYSTEM_USER_ID = "system";
     public static final String SYSTEM_USER_NAME = "System User";
+    public static final String ANONYMOUS_USER_ID = "anonymous";
+    public static final String ANONYMOUS_USER_NAME = "Anonymous";
 
     private AuditRequestContext() {
     }
 
     public static String currentUserId() {
         Authentication auth = authenticatedUser();
-        return auth != null ? auth.getName() : SYSTEM_USER_ID;
+        if (auth != null) {
+            return auth.getName();
+        }
+        return RequestContextHolder.getRequestAttributes() != null ? ANONYMOUS_USER_ID : SYSTEM_USER_ID;
     }
 
     public static String currentUserRole() {
         Authentication auth = authenticatedUser();
-        if (auth == null || auth.getAuthorities().isEmpty()) {
+        if (auth == null) {
+            return RequestContextHolder.getRequestAttributes() != null ? ANONYMOUS_USER_NAME : SYSTEM_USER_NAME;
+        }
+        if (auth.getAuthorities().isEmpty()) {
             return SYSTEM_USER_NAME;
         }
         return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(","));
