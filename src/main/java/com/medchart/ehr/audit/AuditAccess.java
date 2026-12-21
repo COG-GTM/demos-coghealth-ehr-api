@@ -14,4 +14,6 @@ public @interface AuditAccess {
     String resourceType();
     
     String description() default "";
+
+    PatientIdSource patientIdSource() default PatientIdSource.FIRST_LONG_ARGUMENT;
 }
