@@ -1,5 +1,8 @@
 package com.medchart.ehr.legacy;
 
+import com.medchart.ehr.audit.AuditAction;
+import com.medchart.ehr.audit.AuditRequestContext;
+import com.medchart.ehr.audit.PatientAccessLogger;
 import com.medchart.ehr.domain.encounter.Encounter;
 import com.medchart.ehr.domain.patient.Patient;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +24,9 @@ public class EncounterExportService {
     @Autowired
     private EntityManager entityManager;
 
+    @Autowired
+    private PatientAccessLogger patientAccessLogger;
+
     public byte[] exportEncountersForDateRange(LocalDate startDate, LocalDate endDate) {
         String sql = "SELECT e.id, e.encounter_number, e.encounter_type, e.status, e.encounter_date_time, " +
                      "p.mrn, p.first_name, p.last_name, p.date_of_birth " +
@@ -33,6 +39,9 @@ public class EncounterExportService {
         query.setParameter(2, endDate.plusDays(1).atStartOfDay());
         
         List<Object[]> results = query.getResultList();
+        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+                AuditAction.EXPORT, "Encounter", results.size(),
+                "Encounter CSV export for " + startDate + " to " + endDate, AuditRequestContext.clientIpAddress());
         
         StringBuilder csv = new StringBuilder();
         csv.append("EncounterId,EncounterNumber,PatientMRN,PatientName,DOB,EncounterDate,Type,Status\n");
@@ -62,6 +71,10 @@ public class EncounterExportService {
             "SELECT * FROM encounters WHERE patient_id = ?1 ORDER BY encounter_date_time DESC");
         encounterQuery.setParameter(1, patientId);
         List<Object[]> encounters = encounterQuery.getResultList();
+        patientAccessLogger.logAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+                patientId, null, AuditAction.EXPORT, "Encounter",
+                "Patient encounter history export [" + encounters.size() + " encounters]",
+                AuditRequestContext.clientIpAddress(), null);
         
         StringBuilder export = new StringBuilder();
         export.append("Patient Encounter History Report\n");
@@ -91,6 +104,9 @@ public class EncounterExportService {
             "FROM patients WHERE active = true");
         
         List<Object[]> patients = query.getResultList();
+        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+                AuditAction.EXPORT, "Patient", patients.size(), "Active patient file export",
+                AuditRequestContext.clientIpAddress());
         
         try (PrintWriter writer = new PrintWriter(new FileWriter(filePath))) {
             writer.println("ID,MRN,FirstName,LastName,DOB,Email,PhoneHome,PhoneMobile,Street,City,State,Zip");

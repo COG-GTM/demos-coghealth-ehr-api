@@ -23,11 +23,12 @@ CogHealth EHR is a healthcare Electronic Health Record system. It carries a back
 Open compliance gaps tracked for remediation:
 
 1. **PatientService.java:85** - Logs full SSN in error messages
-2. **EncounterExportService.java** - No audit logging on batch exports
-3. **LegacyPatientLookup.java** - Direct JDBC bypasses audit layer
-4. **InsuranceCache.java** - Caches SSN with no TTL/expiration
-5. **ReportGenerator.java** - Writes PHI to temp files without cleanup
-6. **15+ endpoints** - Missing access logging
+2. **LegacyPatientLookup.java** - Direct JDBC bypasses audit layer
+3. **InsuranceCache.java** - Caches SSN with no TTL/expiration
+4. **ReportGenerator.java** - Writes PHI to temp files without cleanup
+5. **15+ endpoints** - Missing access logging
+
+`EncounterExportService` and `ReportGenerator` exports/reports (`/v1/export/*`) record an `AuditAction.EXPORT` event via `PatientAccessLogger` after each query; user and IP come from `audit/AuditRequestContext`.
 
 ## Patterns to Follow
 

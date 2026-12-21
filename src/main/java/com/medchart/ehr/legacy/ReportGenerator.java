@@ -1,5 +1,8 @@
 package com.medchart.ehr.legacy;
 
+import com.medchart.ehr.audit.AuditAction;
+import com.medchart.ehr.audit.AuditRequestContext;
+import com.medchart.ehr.audit.PatientAccessLogger;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,9 @@ public class ReportGenerator {
     @Autowired
     private EntityManager entityManager;
 
+    @Autowired
+    private PatientAccessLogger patientAccessLogger;
+
     private static final String TEMP_DIR = System.getProperty("java.io.tmpdir");
 
     public String generatePatientRoster() {
@@ -33,6 +39,9 @@ public class ReportGenerator {
         
         Query query = entityManager.createNativeQuery(sql);
         List<Object[]> results = query.getResultList();
+        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+                AuditAction.EXPORT, "PatientRoster", results.size(), "Patient roster report",
+                AuditRequestContext.clientIpAddress());
         
         String filename = "patient_roster_" + 
             LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".csv";
@@ -70,6 +79,9 @@ public class ReportGenerator {
         query.setParameter(1, startDate);
         query.setParameter(2, endDate);
         List<Object[]> results = query.getResultList();
+        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+                AuditAction.EXPORT, "EncounterSummary", results.size(),
+                "Encounter summary report for " + startDate + " to " + endDate, AuditRequestContext.clientIpAddress());
         
         String filename = "encounter_summary_" + 
             LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".txt";
@@ -108,6 +120,7 @@ public class ReportGenerator {
                         + "WHERE active = true AND department IS NOT NULL")
                 .getResultList();
 
+        int providerCount = 0;
         StringBuilder report = new StringBuilder();
         report.append("DEPARTMENT PRODUCTIVITY REPORT").append(System.lineSeparator());
         report.append("Generated: ").append(LocalDateTime.now()).append(System.lineSeparator());
@@ -119,6 +132,7 @@ public class ReportGenerator {
                     + "ORDER BY pr.last_name";
             @SuppressWarnings("unchecked")
             List<Object[]> rows = entityManager.createNativeQuery(sql).getResultList();
+            providerCount += rows.size();
             report.append("Department: ").append(department).append(System.lineSeparator());
             for (Object[] row : rows) {
                 String providerName = String.valueOf(row[0]);
@@ -132,6 +146,10 @@ public class ReportGenerator {
             }
             report.append(System.lineSeparator());
         }
+
+        patientAccessLogger.logBulkAccess(AuditRequestContext.CURRENT_USER_ID, AuditRequestContext.CURRENT_USER_NAME,
+                AuditAction.EXPORT, "DepartmentProductivity", providerCount, "Department productivity report",
+                AuditRequestContext.clientIpAddress());
 
         String filename = "department_productivity_"
                 + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".txt";

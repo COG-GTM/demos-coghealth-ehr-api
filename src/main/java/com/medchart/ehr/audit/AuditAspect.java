@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 
 @Aspect
@@ -28,16 +27,16 @@ public class AuditAspect {
         AuditAccess auditAccess = method.getAnnotation(AuditAccess.class);
 
         Long patientId = extractPatientId(joinPoint.getArgs());
-        String userId = getCurrentUserId();
+        String userId = AuditRequestContext.CURRENT_USER_ID;
 
         AuditEvent.AuditEventBuilder eventBuilder = AuditEvent.builder()
                 .userId(userId)
-                .userName(getCurrentUserName())
+                .userName(AuditRequestContext.CURRENT_USER_NAME)
                 .patientId(patientId)
                 .action(auditAccess.action())
                 .resourceType(auditAccess.resourceType())
                 .description(auditAccess.description())
-                .ipAddress(getClientIpAddress())
+                .ipAddress(AuditRequestContext.clientIpAddress())
                 .userAgent(getUserAgent());
 
         try {
@@ -58,31 +57,6 @@ public class AuditAspect {
             if (arg instanceof Long) {
                 return (Long) arg;
             }
-        }
-        return null;
-    }
-
-    private String getCurrentUserId() {
-        return "system";
-    }
-
-    private String getCurrentUserName() {
-        return "System User";
-    }
-
-    private String getClientIpAddress() {
-        try {
-            ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attrs != null) {
-                HttpServletRequest request = attrs.getRequest();
-                String xForwardedFor = request.getHeader("X-Forwarded-For");
-                if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-                    return xForwardedFor.split(",")[0].trim();
-                }
-                return request.getRemoteAddr();
-            }
-        } catch (Exception e) {
-            log.debug("Could not get client IP", e);
         }
         return null;
     }
