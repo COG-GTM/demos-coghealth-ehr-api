@@ -1,5 +1,7 @@
 package com.medchart.ehr.legacy;
 
+import com.medchart.ehr.audit.AuditAction;
+import com.medchart.ehr.audit.PatientAccessLogger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,12 +24,15 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,6 +41,9 @@ class ReportGeneratorTest {
 
     @Mock
     private EntityManager entityManager;
+
+    @Mock
+    private PatientAccessLogger patientAccessLogger;
 
     @InjectMocks
     private ReportGenerator reportGenerator;
@@ -74,6 +82,8 @@ class ReportGeneratorTest {
         assertTrue(lines.get(0).startsWith("ID,MRN,SSN,FirstName,LastName"));
         assertEquals("1,MRN-TEST-1,,Ana,Sample; Jr,1980-02-03", lines.get(1));
         assertEquals(2, lines.size());
+        verify(patientAccessLogger).logBulkAccess(eq("system"), eq("System User"), eq(AuditAction.EXPORT),
+                eq("PatientRoster"), eq(1), eq("Patient roster report"), any());
     }
 
     @Test
@@ -90,6 +100,8 @@ class ReportGeneratorTest {
         assertEquals(1, created.size());
         assertArrayEquals(Files.readAllBytes(created.iterator().next()), content);
         assertTrue(new String(content, StandardCharsets.UTF_8).contains("2,MRN-TEST-2"));
+        verify(patientAccessLogger).logBulkAccess(eq("system"), eq("System User"), eq(AuditAction.EXPORT),
+                eq("PatientRoster"), eq(1), eq("Patient roster report"), any());
     }
 
     @Test
@@ -113,6 +125,8 @@ class ReportGeneratorTest {
         assertTrue(text.contains("Encounter: ENC-TEST-10"));
         assertTrue(text.contains("  Type: OFFICE_VISIT | Status: COMPLETED"));
         assertTrue(text.contains("  Patient: Ana Sample (MRN: MRN-TEST-1)"));
+        verify(patientAccessLogger).logBulkAccess(eq("system"), eq("System User"), eq(AuditAction.EXPORT),
+                eq("EncounterSummary"), eq(1), eq("Encounter summary report for " + start + " to " + end), any());
     }
 
     @Test
@@ -144,5 +158,19 @@ class ReportGeneratorTest {
         verify(count).setParameter("pid", 1L);
         verify(count).setParameter("pid", -1L);
         assertArrayEquals(report.getBytes(), Files.readAllBytes(created.iterator().next()));
+        verify(patientAccessLogger).logBulkAccess(eq("system"), eq("System User"), eq(AuditAction.EXPORT),
+                eq("DepartmentProductivity"), eq(2), eq("Department productivity report"), any());
+    }
+
+    @Test
+    void patientRosterIsNotAuditedWhenQueryFails() {
+        Query query = mock(Query.class);
+        when(query.getResultList()).thenThrow(new IllegalStateException("db down"));
+        when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> reportGenerator.generatePatientRoster());
+        verify(patientAccessLogger, never()).logBulkAccess(anyString(), anyString(), any(), anyString(), anyInt(),
+                anyString(), any());
     }
 }
