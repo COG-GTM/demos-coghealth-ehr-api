@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createServer, type Server } from 'node:http';
+import { Agent, createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import axios from 'axios';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -36,7 +36,10 @@ describe('axios proxy prototype-pollution gadget (GHSA-35jp-ww65-95wh)', () => {
     const proto = Object.prototype as Record<string, unknown>;
     proto.proxy = { protocol: 'http:', host: '127.0.0.1', port: portOf(attackerProxy) };
     try {
-      const response = await axios.get(`http://127.0.0.1:${portOf(origin)}/`, { adapter: 'http' });
+      const response = await axios.get(`http://127.0.0.1:${portOf(origin)}/`, {
+        adapter: 'http',
+        httpAgent: new Agent(),
+      });
       expect(response.data).toBe('origin');
     } finally {
       delete proto.proxy;
