@@ -1,7 +1,7 @@
 // @vitest-environment node
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import axios from 'axios';
 import axiosPkg from 'axios/package.json';
 
@@ -18,7 +18,12 @@ function listen(handler: http.RequestListener): Promise<http.Server> {
 const servers: http.Server[] = [];
 const proto = Object.prototype as Record<string, unknown>;
 
+beforeEach(() => {
+  for (const name of ['HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'all_proxy']) vi.stubEnv(name, '');
+});
+
 afterEach(async () => {
+  vi.unstubAllEnvs();
   delete proto.proxy;
   await Promise.all(servers.splice(0).map((s) => new Promise((r) => s.close(r))));
 });
