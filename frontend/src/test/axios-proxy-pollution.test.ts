@@ -50,7 +50,10 @@ describe('axios proxy prototype-pollution gadget (GHSA-35jp-ww65-95wh)', () => {
     };
 
     const { port } = target.address() as AddressInfo;
-    const res = await axios.get(`http://127.0.0.1:${port}/patients`, { adapter: 'http' });
+    const res = await axios.get(`http://127.0.0.1:${port}/patients`, {
+      adapter: 'http',
+      httpAgent: new http.Agent(),
+    });
 
     expect(proxyHits).toEqual([]);
     expect(res.data).toBe('origin');
