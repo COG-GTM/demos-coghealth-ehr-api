@@ -2,7 +2,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import axios from 'axios';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // GHSA-35jp-ww65-95wh / CVE-2026-44494: axios < 1.16.0 reads `config.proxy`
 // through the prototype chain, so a polluted Object.prototype.proxy silently
@@ -19,11 +19,15 @@ describe('axios proxy prototype-pollution gadget (GHSA-35jp-ww65-95wh)', () => {
   let attackerProxy: Server;
 
   beforeAll(async () => {
+    for (const name of ['HTTP_PROXY', 'http_proxy', 'HTTPS_PROXY', 'https_proxy', 'ALL_PROXY', 'all_proxy']) {
+      vi.stubEnv(name, '');
+    }
     origin = await listen('origin');
     attackerProxy = await listen('intercepted-by-proxy');
   });
 
   afterAll(() => {
+    vi.unstubAllEnvs();
     origin.close();
     attackerProxy.close();
   });
