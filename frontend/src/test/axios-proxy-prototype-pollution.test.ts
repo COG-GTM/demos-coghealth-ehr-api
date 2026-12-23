@@ -5,7 +5,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import axios from 'axios';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const servers: http.Server[] = [];
 
@@ -17,7 +17,12 @@ function listen(handler: http.RequestListener): Promise<number> {
   });
 }
 
+beforeEach(() => {
+  for (const name of ['HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'all_proxy']) vi.stubEnv(name, '');
+});
+
 afterEach(async () => {
+  vi.unstubAllEnvs();
   delete (Object.prototype as Record<string, unknown>).proxy;
   await Promise.all(servers.splice(0).map((s) => new Promise((r) => s.close(r))));
 });
